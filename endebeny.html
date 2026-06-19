@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Karyawan</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .time-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-top: 10px;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .card h3 {
+            font-size: 16px;
+            color: #34495e;
+            margin: 20px 0 15px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input[type="number"] {
+            font-family: 'Courier New', monospace;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            min-width: 80px;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 12px;
+            min-width: 80px;
+        }
+        
+        .worker-selector {
+            margin-bottom: 20px;
+        }
+        
+        .worker-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        
+        .worker-item {
+            padding: 12px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .worker-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+        }
+        
+        .worker-item.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .worker-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .worker-id {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #f0f2f5;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        .badge-masuk {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-keluar {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-selesai {
+            background-color: #cfe2ff;
+            color: #084298;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-pending { background-color: #ffc107; }
+        .status-completed { background-color: #28a745; }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .summary-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group input {
+            flex: 1;
+        }
+        
+        .input-group button {
+            min-width: 100px;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #95a5a6;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .footer-text {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        .divider {
+            border: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+            margin: 25px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>⏱️ SISTEM ABSENSI KARYAWAN </h1>
+        <p>Manajemen Absensi & Perhitungan Gaji Offline</p>
+        <div class="time-display" id="liveTime"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-grid">
+        <!-- Left Column: Master Data -->
+        <div>
+            <!-- Master Data Pekerja Card -->
+            <div class="card">
+                <h2>👥 Data Master Pekerja</h2>
+                
+                <h3>Tambah Pekerja Baru</h3>
+                <div class="form-group">
+                    <label for="inputId">ID / NIP Karyawan</label>
+                    <input type="text" id="inputId" placeholder="Contoh: EMP001" autocomplete="off">
+                </div>
+                
+                <div class="form-group">
+                    <label for="inputNama">Nama Lengkap</label>
+                    <input type="text" id="inputNama" placeholder="Nama Karyawan" autocomplete="off">
+                </div>
+                
+                <div class="form-group">
+                    <label for="inputGaji">Gaji Per Jam (Rp)</label>
+                    <input type="number" id="inputGaji" placeholder="25000" min="0" autocomplete="off">
+                </div>
+                
+                <button class="btn-success btn-container" onclick="simpanDataPekerja()" style="display: flex; margin-top: 15px;">
+                    ✓ Simpan Pekerja
+                </button>
+
+                <hr class="divider">
+
+                <h3>Daftar Pekerja Terdaftar</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama</th>
+                                <th>Gaji/Jam</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelDataPekerja">
+                            <tr>
+                                <td colspan="4" class="empty-state">Belum ada data pekerja</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Absensi & Riwayat -->
+        <div>
+            <!-- Absensi Card -->
+            <div class="card" style="margin-bottom: 30px;">
+                <h2>📍 Catat Absensi</h2>
+                
+                <h3>Pilih Pekerja</h3>
+                <div class="worker-list" id="workerList">
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        Tambahkan pekerja terlebih dahulu
+                    </div>
+                </div>
+
+                <div id="selectedWorkerInfo" style="display: none; margin-top: 20px; padding: 15px; background: #e8f4f8; border-radius: 6px; border-left: 4px solid #667eea;">
+                    <strong>✓ Pekerja Terpilih:</strong> <span id="selectedWorkerName"></span>
+                    <div style="font-size: 12px; color: #7f8c8d; margin-top: 5px;">
+                        ID: <span id="selectedWorkerId"></span> | Gaji: Rp <span id="selectedWorkerSalary"></span>/jam
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px;">Pilih Status & Waktu</h3>
+                <div class="form-group">
+                    <label for="statusAbsensi">Status Kehadiran</label>
+                    <select id="statusAbsensi">
+                        <option value="">-- Pilih Status --</option>
+                        <option value="Masuk">🟢 Masuk (Check-In)</option>
+                        <option value="Keluar">🔴 Keluar (Check-Out)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="jamAbsensi">Waktu Absensi</label>
+                        <input type="time" id="jamAbsensi">
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn-primary" onclick="autoFillTime()" style="margin-top: 6px; padding: 12px;">
+                            🔄 Waktu Sekarang
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-success" onclick="catatAbsen()" style="width: 100%; padding: 14px; font-size: 16px; margin-top: 15px;">
+                    ✓ Catat Absensi
+                </button>
+
+                <div id="alertContainer"></div>
+            </div>
+
+            <!-- Riwayat Absensi Card -->
+            <div class="card">
+                <h2>📊 Riwayat Absensi Hari Ini</h2>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                    <div class="summary-card">
+                        <div class="summary-label">Total Absensi</div>
+                        <div class="summary-value" id="totalAbsensi">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Yang Sudah Keluar</div>
+                        <div class="summary-value" id="sudahKeluar">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Total Gaji (Hari Ini)</div>
+                        <div class="summary-value" id="totalGajiHari" style="font-size: 18px;">0</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="cariAbsensi" placeholder="Cari nama atau ID karyawan...">
+                    <button class="btn-info btn-small" onclick="filterRiwayat()">🔍 Cari</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Jam Masuk</th>
+                                <th>Jam Keluar</th>
+                                <th>Durasi</th>
+                                <th>Gaji/Jam</th>
+                                <th>Total Gaji</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelRiwayatAbsensi">
+                            <tr>
+                                <td colspan="8" class="empty-state">Belum ada riwayat absensi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-info" onclick="exportCSV()" style="width: 100%; margin-top: 15px;">
+                    📥 Ekspor ke Excel (CSV)
+                </button>
+                
+                <button class="btn-danger" onclick="clearAllData()" style="width: 100%; margin-top: 10px; background: #e74c3c;">
+                    🗑️ Hapus Semua Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-text">
+        © 2026 Sistem Absensi Karyawan | Data tersimpan secara offline di browser Anda
+    </div>
+</div>
+
+<script>
+    let selectedWorker = null;
+
+    // Live Time Update
+    function updateTime() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+        const timeString = now.toLocaleDateString('id-ID', options);
+        document.getElementById('liveTime').textContent = `📅 ${timeString}`;
+        
+        // Auto-fill jam jika ada input
+        const jamInput = document.getElementById('jamAbsensi');
+        if (document.activeElement !== jamInput && jamInput.value === '') {
+            const jam = String(now.getHours()).padStart(2, '0');
+            const menit = String(now.getMinutes()).padStart(2, '0');
+            jamInput.value = `${jam}:${menit}`;
+        }
+    }
+
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // Format Rupiah
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID', { 
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0 
+        }).format(Math.round(angka));
+    }
+
+    // Simpan Data Pekerja
+    function simpanDataPekerja() {
+        const id = document.getElementById('inputId').value.trim();
+        const nama = document.getElementById('inputNama').value.trim();
+        const gaji = parseFloat(document.getElementById('inputGaji').value);
+
+        if (!id || !nama || isNaN(gaji) || gaji <= 0) {
+            showAlert('Harap isi semua data dengan benar! Gaji harus lebih dari 0.', 'danger');
+            return;
+        }
+
+        let dataPekerja = JSON.parse(localStorage.getItem('data_pekerja')) || [];
+        const indexAda = dataPekerja.findIndex(p => p.id === id);
+
+        if (indexAda !== -1) {
+            dataPekerja[indexAda] = { id, nama, gaji };
+            showAlert(`✓ Data pekerja ${nama} berhasil diperbarui!`, 'success');
+        } else {
+            dataPekerja.push({ id, nama, gaji });
+            showAlert(`✓ Pekerja ${nama} berhasil ditambahkan!`, 'success');
+        }
+
+        localStorage.setItem('data_pekerja', JSON.stringify(dataPekerja));
+        renderDataPekerja();
+        renderWorkerSelector();
+
+        document.getElementById('inputId').value = '';
+        document.getElementById('inputNama').value = '';
+        document.getElementById('inputGaji').value = '';
+    }
+
+    // Render Data Pekerja
+    function renderDataPekerja() {
+        const tbody = document.getElementById('tabelDataPekerja');
+        const dataPekerja = JSON.parse(localStorage.getItem('data_pekerja')) || [];
+
+        tbody.innerHTML = '';
+        if (dataPekerja.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada data pekerja</td></tr>';
+            return;
+        }
+
+        dataPekerja.forEach((pekerja, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${pekerja.id}</strong></td>
+                <td>${pekerja.nama}</td>
+                <td>Rp ${formatRupiah(pekerja.gaji)}</td>
+                <td><button class="btn-danger" onclick="hapusPekerja(${index})">Hapus</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Render Worker Selector
+    function renderWorkerSelector() {
+        const container = document.getElementById('workerList');
+        const dataPekerja = JSON.parse(localStorage.getItem('data_pekerja')) || [];
+
+        container.innerHTML = '';
+        if (dataPekerja.length === 0) {
+            container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Tambahkan pekerja terlebih dahulu</div>';
+            return;
+        }
+
+        dataPekerja.forEach((pekerja, index) => {
+            const div = document.createElement('div');
+            div.className = 'worker-item' + (selectedWorker && selectedWorker.id === pekerja.id ? ' selected' : '');
+            div.onclick = () => selectWorker(pekerja, index);
+            div.innerHTML = `
+                <div class="worker-name">${pekerja.nama}</div>
+                <div class="worker-id">${pekerja.id}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Select Worker
+    function selectWorker(pekerja) {
+        selectedWorker = pekerja;
+        document.getElementById('selectedWorkerInfo').style.display = 'block';
+        document.getElementById('selectedWorkerName').textContent = pekerja.nama;
+        document.getElementById('selectedWorkerId').textContent = pekerja.id;
+        document.getElementById('selectedWorkerSalary').textContent = formatRupiah(pekerja.gaji);
+        renderWorkerSelector();
+    }
+
+    // Auto Fill Time
+    function autoFillTime() {
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('jamAbsensi').value = `${jam}:${menit}`;
+    }
+
+    // Catat Absensi
+    function catatAbsen() {
+        const status = document.getElementById('statusAbsensi').value;
+        const jamAbsensi = document.getElementById('jamAbsensi').value;
+
+        if (!selectedWorker) {
+            showAlert('Harap pilih pekerja terlebih dahulu!', 'danger');
+            return;
+        }
+
+        if (!status) {
+            showAlert('Harap pilih status kehadiran!', 'danger');
+            return;
+        }
+
+        if (!jamAbsensi) {
+            showAlert('Harap atur waktu absensi!', 'danger');
+            return;
+        }
+
+        const now = new Date();
+        const tanggal = now.toLocaleDateString('id-ID');
+        const [jam, menit] = jamAbsensi.split(':');
+        const timestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate(), jam, menit, 0).getTime();
+
+        let dataAbsensi = JSON.parse(localStorage.getItem('absensi_karyawan')) || [];
+
+        if (status === 'Masuk') {
+            const sudahMasuk = dataAbsensi.find(item => item.id === selectedWorker.id && !item.selesai);
+            if (sudahMasuk) {
+                showAlert(`⚠️ ${selectedWorker.nama} sudah absen masuk, silakan catat jam keluar terlebih dahulu!`, 'danger');
+                return;
+            }
+
+            dataAbsensi.push({
+                id: selectedWorker.id,
+                nama: selectedWorker.nama,
+                tanggal: tanggal,
+                jamMasuk: jamAbsensi,
+                timestampMasuk: timestamp,
+                jamKeluar: '-',
+                timestampKeluar: null,
+                gajiPerJam: selectedWorker.gaji,
+                durasi: 0,
+                totalGaji: 0,
+                selesai: false
+            });
+
+            showAlert(`✓ ${selectedWorker.nama} berhasil absen masuk pada ${jamAbsensi}`, 'success');
+        } else {
+            const index = dataAbsensi.findIndex(item => item.id === selectedWorker.id && !item.selesai);
+
+            if (index === -1) {
+                showAlert(`⚠️ Data masuk ${selectedWorker.nama} tidak ditemukan! Catat jam masuk terlebih dahulu.`, 'danger');
+                return;
+            }
+
+            const data = dataAbsensi[index];
+            data.jamKeluar = jamAbsensi;
+            data.timestampKeluar = timestamp;
+
+            const selisihMs = timestamp - data.timestampMasuk;
+            data.durasi = parseFloat((selisihMs / (1000 * 60 * 60)).toFixed(2));
+            data.totalGaji = Math.round(data.durasi * data.gajiPerJam);
+            data.selesai = true;
+
+            showAlert(`✓ ${selectedWorker.nama} berhasil absen keluar pada ${jamAbsensi}\n⏱️ Durasi: ${data.durasi} jam | 💰 Gaji: Rp ${formatRupiah(data.totalGaji)}`, 'success');
+        }
+
+        localStorage.setItem('absensi_karyawan', JSON.stringify(dataAbsensi));
+        renderRiwayat();
+        renderSummary();
+        
+        document.getElementById('statusAbsensi').value = '';
+        document.getElementById('jamAbsensi').value = '';
+        selectedWorker = null;
+        document.getElementById('selectedWorkerInfo').style.display = 'none';
+        renderWorkerSelector();
+    }
+
+    // Render Riwayat
+    function renderRiwayat() {
+        const tbody = document.getElementById('tabelRiwayatAbsensi');
+        const dataAbsensi = JSON.parse(localStorage.getItem('absensi_karyawan')) || [];
+
+        tbody.innerHTML = '';
+        if (dataAbsensi.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Belum ada riwayat absensi</td></tr>';
+            return;
+        }
+
+        dataAbsensi.slice().reverse().forEach((item, index) => {
+            const tr = document.createElement('tr');
+            const statusBadge = item.selesai 
+                ? `<span class="badge badge-selesai"><span class="status-indicator status-completed"></span>Selesai</span>`
+                : `<span class="badge badge-masuk"><span class="status-indicator status-pending"></span>Pending</span>`;
+
+            tr.innerHTML = `
+                <td><strong>${item.nama}</strong></td>
+                <td><span class="badge badge-masuk">${item.jamMasuk}</span></td>
+                <td><span class="badge ${item.jamKeluar !== '-' ? 'badge-keluar' : ''}">${item.jamKeluar}</span></td>
+                <td>${item.selesai ? item.durasi + ' jam' : '-'}</td>
+                <td>Rp ${formatRupiah(item.gajiPerJam)}</td>
+                <td><strong>Rp ${formatRupiah(item.totalGaji)}</strong></td>
+                <td>${statusBadge}</td>
+                <td><button class="btn-danger" onclick="hapusAbsensi(${dataAbsensi.length - 1 - index})">Hapus</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Render Summary
+    function renderSummary() {
+        const dataAbsensi = JSON.parse(localStorage.getItem('absensi_karyawan')) || [];
+        const total = dataAbsensi.length;
+        const selesai = dataAbsensi.filter(item => item.selesai).length;
+        const totalGaji = dataAbsensi.reduce((sum, item) => sum + item.totalGaji, 0);
+
+        document.getElementById('totalAbsensi').textContent = total;
+        document.getElementById('sudahKeluar').textContent = selesai;
+        document.getElementById('totalGajiHari').textContent = `Rp ${formatRupiah(totalGaji)}`;
+    }
+
+    // Filter Riwayat
+    function filterRiwayat() {
+        const keyword = document.getElementById('cariAbsensi').value.toLowerCase();
+        const rows = document.querySelectorAll('#tabelRiwayatAbsensi tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(keyword) ? '' : 'none';
+        });
+    }
+
+    // Hapus Pekerja
+    function hapusPekerja(index) {
+        let dataPekerja = JSON.parse(localStorage.getItem('data_pekerja')) || [];
+        if (confirm(`Hapus pekerja ${dataPekerja[index].nama}?`)) {
+            dataPekerja.splice(index, 1);
+            localStorage.setItem('data_pekerja', JSON.stringify(dataPekerja));
+            renderDataPekerja();
+            renderWorkerSelector();
+            showAlert(`✓ Pekerja berhasil dihapus!`, 'success');
+        }
+    }
+
+    // Hapus Absensi
+    function hapusAbsensi(index) {
+        let dataAbsensi = JSON.parse(localStorage.getItem('absensi_karyawan')) || [];
+        if (confirm(`Hapus absensi ${dataAbsensi[index].nama} pada ${dataAbsensi[index].tanggal}?`)) {
+            dataAbsensi.splice(index, 1);
+            localStorage.setItem('absensi_karyawan', JSON.stringify(dataAbsensi));
+            renderRiwayat();
+            renderSummary();
+            showAlert(`✓ Data absensi berhasil dihapus!`, 'success');
+        }
+    }
+
+    // Export CSV
+    function exportCSV() {
+        const dataAbsensi = JSON.parse(localStorage.getItem('absensi_karyawan')) || [];
+        if (dataAbsensi.length === 0) {
+            showAlert('Tidak ada data untuk diekspor!', 'danger');
+            return;
+        }
+
+        let csv = 'Tanggal,ID Karyawan,Nama,Jam Masuk,Jam Keluar,Gaji Per Jam,Durasi (Jam),Total Gaji\n';
+        dataAbsensi.forEach(item => {
+            csv += `"${item.tanggal}","${item.id}","${item.nama}","${item.jamMasuk}","${item.jamKeluar}",${item.gajiPerJam},${item.durasi},${item.totalGaji}\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `Absensi_${new Date().toLocaleDateString('id-ID').replace(/\//g, '-')}.csv`);
+        link.click();
+        showAlert('✓ File Excel berhasil diunduh!', 'success');
+    }
+
+    // Clear All Data
+    function clearAllData() {
+        if (confirm('Apakah Anda YAKIN ingin menghapus SEMUA data absensi? Aksi ini tidak bisa dibatalkan!')) {
+            localStorage.removeItem('absensi_karyawan');
+            renderRiwayat();
+            renderSummary();
+            showAlert('✓ Semua data absensi berhasil dihapus!', 'success');
+        }
+    }
+
+    // Show Alert
+    function showAlert(message, type) {
+        const container = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        alert.innerHTML = message.replace(/\n/g, '<br>');
+        container.innerHTML = '';
+        container.appendChild(alert);
+
+        setTimeout(() => {
+            alert.remove();
+        }, 5000);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        renderDataPekerja();
+        renderWorkerSelector();
+        renderRiwayat();
+        renderSummary();
+        autoFillTime();
+    });
+
+    // Search dengan Enter
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('cariAbsensi').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') filterRiwayat();
+        });
+    });
+</script>
+
+</body>
+</html>
